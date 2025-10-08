@@ -1,223 +1,193 @@
-## Documentación Técnica — Autotest COVID-19
+# 🏥 Autotest COVID-19 - Hospital de Lujo
 
-### 1. Objetivo
+![React](https://img.shields.io/badge/React-18.2.0-61DAFB?style=for-the-badge&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.0.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3.0.0-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-5.0.0-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 
-Aplicación web para realizar un autotest de COVID-19 sin registro. Al ingresar, se asigna un ID aleatorio y el usuario responde preguntas cerradas (SÍ/NO). Dependiendo de las respuestas se calcula un diagnóstico y se almacena en una base de datos distribuida (Supabase) junto con el ID del usuario.
+## ✨ Descripción
 
-### 2. Flujo del Cuestionario
+Aplicación web profesional de autotest COVID-19 con diseño de hospital de 5 estrellas. Permite a cualquier persona realizar una evaluación médica personalizada sin necesidad de registrarse, obteniendo un diagnóstico basado en reglas de negocio médicas específicas.
 
-```
-Pregunta 1: ¿Contacto cercano con COVID-19?
-Pregunta 2: ¿Presenta síntomas?
+## 🎨 Características del Diseño
 
-Si P1=NO y P2=NO → Diagnóstico A
-Si P1=SÍ y P2=SÍ → Pregunta 3
+### 🏥 **Hospital de Lujo**
+- **Paleta de colores médicos profesionales**
+- **Efectos visuales premium** (blur, gradientes, sombras)
+- **Interfaz responsive** para todos los dispositivos
+- **Animaciones suaves** y transiciones elegantes
+- **Patrones SVG médicos** decorativos
 
-Pregunta 3: ¿Más de 14 días con síntomas?
-  Si P3=SÍ → Diagnóstico B
-  Si P3=NO → Pregunta 4
+### 🎯 **Elementos Visuales**
+- **Header premium** con icono de hospital
+- **Tarjetas de preguntas** con gradientes hospitalarios
+- **Botones de lujo** con efectos hover
+- **Diagnóstico médico** profesional
+- **Imágenes de fondo** médicas locales
 
-Pregunta 4: ¿Dificultad respiratoria?
-  Si P4=SÍ → Diagnóstico C
-  Si P4=NO → Diagnóstico D
-```
+## 🚀 Tecnologías Utilizadas
 
-### 3. Reglas de Negocio
+- **Frontend:** React 18.2.0 + TypeScript 5.0.0
+- **Build Tool:** Vite 5.0.0
+- **Backend:** Supabase (PostgreSQL + API REST)
+- **Styling:** CSS personalizado con variables
+- **Icons:** Emojis y SVG patterns
+- **Deployment:** Vercel/Netlify (opcional)
 
-- **Diagnóstico A** (P1=NO y P2=NO): "En este momento su situación no requiere asistencia médica."
-- **Diagnóstico B** (P1=SÍ, P2=SÍ, P3=SÍ): "La COVID-19 se presenta como una enfermedad aguda, por lo tanto, los síntomas que presenta en este momento podrían deberse a otra causa diferente del nuevo coronavirus."
-- **Diagnóstico C** (P1=SÍ, P2=SÍ, P3=NO, P4=SÍ): "Sus síntomas parecen indicar gravedad"
-- **Diagnóstico D** (P1=SÍ, P2=SÍ, P3=NO, P4=NO): "Llame al número 01-8000-66666 pida una consulta telefónica con su centro de salud, indicando los síntomas que presenta y que tuvo un contacto estrecho con un caso de COVID-19."
+## 📋 Funcionalidades
 
-### 4. Arquitectura
+### 🔍 **Sistema de Preguntas Inteligente**
+1. **Pregunta 1:** Contacto con COVID-19
+2. **Pregunta 2:** Presencia de síntomas
+3. **Pregunta 3:** Duración de síntomas (condicional)
+4. **Pregunta 4:** Dificultad respiratoria (condicional)
 
-- **Frontend**: React + TypeScript
-- **Backend**: Supabase (PostgreSQL + API REST)
-- **Estilos**: Tailwind CSS
-- **Deploy (opcional)**: Vercel o Netlify
+### 🧠 **Lógica de Diagnóstico**
+- **Regla A:** Sin contacto + Sin síntomas → No requiere asistencia
+- **Regla B:** Con contacto + Con síntomas + >14 días → Posible otra causa
+- **Regla C:** Con contacto + Con síntomas + <14 días + Dificultad respiratoria → Síntomas graves
+- **Regla D:** Con contacto + Con síntomas + <14 días + Sin dificultad → Consulta telefónica
 
-### 5. Esquema de Base de Datos (Supabase)
+### 💾 **Base de Datos**
+- **Tabla:** `covid_tests`
+- **Campos:** ID de usuario, respuestas, diagnóstico, timestamps
+- **Seguridad:** Row Level Security (RLS) habilitado
+- **Índices:** Optimizados para consultas rápidas
 
-```sql
--- Tabla principal para almacenar los tests
-CREATE TABLE covid_tests (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  user_id VARCHAR(36) NOT NULL, -- ID aleatorio generado en frontend
-  question_1 BOOLEAN,
-  question_2 BOOLEAN,
-  question_3 BOOLEAN,
-  question_4 BOOLEAN,
-  diagnosis TEXT NOT NULL,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
+## 🛠️ Instalación y Configuración
 
--- Índices
-CREATE INDEX idx_covid_tests_user_id ON covid_tests(user_id);
-CREATE INDEX idx_covid_tests_created_at ON covid_tests(created_at);
-```
-
-### 6. Políticas de Seguridad (RLS)
-
-```sql
-ALTER TABLE covid_tests ENABLE ROW LEVEL SECURITY;
-
--- Inserción pública (cualquiera puede crear un test)
-CREATE POLICY "Allow public insert" ON covid_tests
-FOR INSERT WITH CHECK (true);
-
--- Lectura restringida (ejemplo usando parámetro de sesión)
-CREATE POLICY "Allow read own tests" ON covid_tests
-FOR SELECT USING (user_id = current_setting('app.user_id', true));
+### 1. **Clonar el Repositorio**
+```bash
+git clone https://github.com/FREDDYSTICAS/covid19.git
+cd covid19
 ```
 
-> Nota: Para apps 100% públicas que no requieren lectura por usuario, puedes crear una política de lectura abierta controlando en frontend qué se consulta; o exponer solo endpoints/consultas agregadas (vistas) si necesitas estadísticas públicas.
+### 2. **Instalar Dependencias**
+```bash
+cd app
+npm install
+```
 
-### 7. Variables de Entorno (Frontend)
-
+### 3. **Configurar Variables de Entorno**
+Crear archivo `.env.local` en la carpeta `app/`:
 ```env
-REACT_APP_SUPABASE_URL=tu_supabase_url
-REACT_APP_SUPABASE_ANON_KEY=tu_supabase_anon_key
+VITE_SUPABASE_URL=tu_url_de_supabase
+VITE_SUPABASE_ANON_KEY=tu_clave_anonima_de_supabase
 ```
 
-### 8. Estructura Sugerida del Proyecto
-
-```
-covid-19-app/
-├── public/
-│   ├── index.html
-│   └── favicon.ico
-├── src/
-│   ├── components/
-│   │   ├── Questionnaire.tsx
-│   │   ├── QuestionCard.tsx
-│   │   ├── DiagnosisResult.tsx
-│   │   └── LoadingSpinner.tsx
-│   ├── services/
-│   │   ├── supabase.ts
-│   │   └── api.ts
-│   ├── types/
-│   │   └── index.ts
-│   ├── utils/
-│   │   ├── generateId.ts
-│   │   └── diagnosisLogic.ts
-│   ├── App.tsx
-│   └── index.tsx
-├── package.json
-├── tailwind.config.js
-└── README.md
-```
-
-### 9. Lógica de Diagnóstico (Frontend)
-
-```typescript
-export const getDiagnosis = (answers: {
-  question1: boolean;
-  question2: boolean;
-  question3?: boolean;
-  question4?: boolean;
-}): string => {
-  const { question1, question2, question3, question4 } = answers;
-
-  if (!question1 && !question2) {
-    return "En este momento su situación no requiere asistencia médica.";
-  }
-
-  if (question1 && question2 && question3 === true) {
-    return "La COVID-19 se presenta como una enfermedad aguda, por lo tanto, los síntomas que presenta en este momento podrían deberse a otra causa diferente del nuevo coronavirus.";
-  }
-
-  if (question1 && question2 && question3 === false && question4 === true) {
-    return "Sus síntomas parecen indicar gravedad";
-  }
-
-  if (question1 && question2 && question3 === false && question4 === false) {
-    return "Llame al número 01-8000-66666 pida una consulta telefónica con su centro de salud, indicando los síntomas que presenta y que tuvo un contacto estrecho con un caso de COVID-19.";
-  }
-
-  return "Error en el diagnóstico";
-};
-```
-
-### 10. Dependencias Sugeridas
-
-```json
-{
-  "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "@supabase/supabase-js": "^2.38.0",
-    "react-router-dom": "^6.8.0",
-    "uuid": "^9.0.0"
-  },
-  "devDependencies": {
-    "@types/react": "^18.0.0",
-    "@types/react-dom": "^18.0.0",
-    "@types/uuid": "^9.0.0",
-    "typescript": "^4.9.0",
-    "tailwindcss": "^3.2.0",
-    "autoprefixer": "^10.4.0",
-    "postcss": "^8.4.0"
-  }
-}
-```
-
-### 11. Pasos de Implementación
-
-1. Crear proyecto en Supabase y configurar la base de datos con el esquema SQL.
-2. Habilitar RLS y definir políticas según el nivel de acceso requerido.
-3. Inicializar proyecto React + TypeScript e instalar dependencias.
-4. Implementar UI del cuestionario y la lógica condicional.
-5. Generar ID aleatorio al ingresar y persistir resultado en Supabase.
-6. Probar flujos y validaciones; realizar deploy (opcional) en Vercel/Netlify.
-
-### 12. Diagrama de Flujo (Texto)
-
-```
-INICIO
-  ↓
-Generar ID aleatorio para usuario
-  ↓
-Pregunta 1: ¿Contacto cercano con COVID-19?
-  ↓
-Pregunta 2: ¿Presenta síntomas?
-  ↓
-¿P1=NO y P2=NO?
-  ├─ SÍ → Diagnóstico A: "No requiere asistencia médica"
-  └─ NO → ¿P1=SÍ y P2=SÍ?
-      ├─ NO → (flujo fuera de alcance: no se muestra P3/P4)
-      └─ SÍ → Pregunta 3: ¿Más de 14 días con síntomas?
-          ↓
-          ¿P3=SÍ?
-          ├─ SÍ → Diagnóstico B
-          └─ NO → Pregunta 4: ¿Dificultad respiratoria?
-              ↓
-              ¿P4=SÍ?
-              ├─ SÍ → Diagnóstico C
-              └─ NO → Diagnóstico D
-                  ↓
-Guardar en Supabase: ID + Diagnóstico
-  ↓
-FIN
-```
-
-### 13. Seguridad y Privacidad
-
-- No se almacenan datos personales; solo un ID aleatorio y diagnóstico.
-- Usar HTTPS y claves públicas (anon key) solo en el frontend.
-- Limitar lecturas y exponer vistas agregadas si se requieren estadísticas públicas.
-
-### 14. Métricas (Opcional)
-
+### 4. **Configurar Base de Datos**
+Ejecutar el script SQL en Supabase:
 ```sql
-CREATE VIEW diagnosis_stats AS
-SELECT 
-  diagnosis,
-  COUNT(*) AS count,
-  DATE(created_at) AS date
-FROM covid_tests 
-GROUP BY diagnosis, DATE(created_at)
-ORDER BY date DESC;
+-- Ver archivo: app/supabase-setup.sql
 ```
 
+### 5. **Ejecutar la Aplicación**
+```bash
+npm run dev
+```
 
+## 📁 Estructura del Proyecto
+
+```
+covid19/
+├── README.md                    # Documentación principal
+├── app/                         # Aplicación React
+│   ├── public/
+│   │   └── images/              # Imágenes de fondo
+│   │       ├── 1.jpg
+│   │       └── 2.jpg
+│   ├── src/
+│   │   ├── components/          # Componentes React
+│   │   │   ├── QuestionCard.tsx
+│   │   │   └── DiagnosisResult.tsx
+│   │   ├── services/            # Servicios
+│   │   │   └── supabase.ts
+│   │   ├── utils/               # Utilidades
+│   │   │   └── diagnosisLogic.ts
+│   │   ├── App.tsx              # Componente principal
+│   │   ├── index.css            # Estilos globales
+│   │   └── main.tsx             # Punto de entrada
+│   ├── supabase-setup.sql       # Script de base de datos
+│   └── package.json             # Dependencias
+└── DISEÑO_HOSPITAL_LUJO.md      # Documentación de diseño
+```
+
+## 🎨 Paleta de Colores
+
+### **Colores Médicos Principales**
+- **Medical Blue:** `#0ea5e9`
+- **Medical Teal:** `#14b8a6`
+- **Medical Emerald:** `#10b981`
+- **Medical Cyan:** `#06b6d4`
+
+### **Colores de Hospital**
+- **Hospital White:** `#ffffff`
+- **Hospital Cream:** `#fefefe`
+- **Hospital Ivory:** `#fafafa`
+- **Hospital Silver:** `#f8fafc`
+
+## 📱 Responsive Design
+
+- **Desktop:** Diseño completo con efectos premium
+- **Tablet:** Adaptación de espaciado y tamaños
+- **Mobile:** Interfaz optimizada para pantallas pequeñas
+- **Breakpoints:** 768px y 480px
+
+## 🔧 Scripts Disponibles
+
+```bash
+npm run dev          # Servidor de desarrollo
+npm run build        # Construcción para producción
+npm run preview      # Vista previa de producción
+npm run lint         # Linter de código
+```
+
+## 🌐 Deployment
+
+### **Vercel (Recomendado)**
+1. Conectar repositorio a Vercel
+2. Configurar variables de entorno
+3. Deploy automático
+
+### **Netlify**
+1. Conectar repositorio a Netlify
+2. Configurar build command: `npm run build`
+3. Configurar publish directory: `dist`
+
+## 📊 Características Técnicas
+
+- **TypeScript:** Tipado estático completo
+- **React Hooks:** Estado y efectos modernos
+- **Supabase Client:** Integración completa
+- **CSS Variables:** Sistema de diseño consistente
+- **Responsive:** Mobile-first approach
+- **Performance:** Optimizado para velocidad
+
+## 🤝 Contribuciones
+
+1. Fork el proyecto
+2. Crear una rama para tu feature (`git checkout -b feature/AmazingFeature`)
+3. Commit tus cambios (`git commit -m 'Add some AmazingFeature'`)
+4. Push a la rama (`git push origin feature/AmazingFeature`)
+5. Abrir un Pull Request
+
+## 📄 Licencia
+
+Este proyecto está bajo la Licencia MIT. Ver el archivo `LICENSE` para más detalles.
+
+## 👨‍💻 Autor
+
+**FREDDYSTICAS**
+- GitHub: [@FREDDYSTICAS](https://github.com/FREDDYSTICAS)
+- Proyecto: [covid19](https://github.com/FREDDYSTICAS/covid19)
+
+## 🙏 Agradecimientos
+
+- **Supabase** por la plataforma de backend
+- **React Team** por el framework
+- **Vite** por la herramienta de build
+- **Comunidad médica** por las reglas de diagnóstico
+
+---
+
+⭐ **¡Si te gusta el proyecto, no olvides darle una estrella!** ⭐
